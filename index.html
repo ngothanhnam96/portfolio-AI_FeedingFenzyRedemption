@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04243f">
+  <meta name="description" content="Reef Rush — Cá Bé Hóa Cá Lớn: ăn cá nhỏ, lớn lên và nuốt cả đại dương qua 8 rạn san hô.">
+  <title>Reef Rush</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-screen="title">
+  <div class="stage">
+    <canvas id="sea" aria-label="Biển"></canvas>
+
+    <!-- In-game heads-up display -->
+    <div class="hud" id="hud" aria-hidden="true">
+      <div class="hud-row">
+        <div class="hud-card grow">
+          <div class="hud-label"><span id="hud-level">Rạn San Hô Nông</span></div>
+          <div class="grow-bar"><div class="grow-fill" id="grow-fill"></div><span class="grow-text" id="grow-text">0%</span></div>
+        </div>
+        <div class="hud-card lives" id="lives" title="Mạng còn lại"></div>
+        <div class="hud-card score">
+          <div class="hud-label">Điểm</div>
+          <div class="hud-value" id="score">0</div>
+        </div>
+        <button class="hud-icon" id="pause-btn" title="Tạm dừng (P)" aria-label="Tạm dừng">⏸</button>
+      </div>
+      <div class="combo" id="combo" hidden><b id="combo-x">x2</b><i>COMBO</i></div>
+      <button class="frenzy" id="frenzy-btn" type="button">
+        <span class="frenzy-fill" id="frenzy-fill"></span>
+        <span class="frenzy-label">⚡ CUỒNG ĂN <small>Space</small></span>
+      </button>
+    </div>
+
+    <!-- Title -->
+    <section class="screen title" id="screen-title">
+      <div class="logo">
+        <span class="logo-fish" aria-hidden="true">🐠</span>
+        <h1>Reef<em>Rush</em></h1>
+        <p class="tagline">Cá Bé Hóa Cá Lớn</p>
+      </div>
+      <div class="rank-strip">
+        <span class="rank-badge" id="rank-icon">🐡</span>
+        <span id="rank-name">Cá Con</span>
+        <span class="dot">•</span>
+        <span><b id="rank-stars">0</b>/24 ⭐</span>
+      </div>
+      <div class="menu">
+        <button class="btn primary" id="play-btn">▶ Chơi</button>
+        <button class="btn" id="levels-btn">🗺️ Chọn rạn</button>
+        <button class="btn ghost" id="help-btn">❓ Cách chơi</button>
+      </div>
+      <div class="sound-strip">
+        <button class="chip" id="music-btn" aria-pressed="true">🎵 Nhạc</button>
+        <button class="chip" id="sound-btn" aria-pressed="true">🔊 Âm thanh</button>
+      </div>
+    </section>
+
+    <!-- Level select -->
+    <section class="screen levels" id="screen-levels">
+      <header class="screen-head">
+        <button class="back" data-go="title">← Quay lại</button>
+        <h2>Chọn rạn san hô</h2>
+        <span class="stars-total"><b id="levels-stars">0</b> ⭐</span>
+      </header>
+      <div class="level-grid" id="level-grid"></div>
+    </section>
+
+    <!-- Brief -->
+    <section class="screen brief" id="screen-brief">
+      <div class="card">
+        <p class="eyebrow" id="brief-no">Rạn 1 / 8</p>
+        <h2 id="brief-name">Rạn San Hô Nông</h2>
+        <div class="brief-goal">
+          <div class="goal-chip"><b id="brief-goal">20</b><small>cỡ cần đạt</small></div>
+          <div class="goal-chip"><b id="brief-boss">—</b><small>kẻ săn mồi</small></div>
+          <div class="goal-chip"><b id="brief-best">—</b><small>kỷ lục</small></div>
+        </div>
+        <p class="tip" id="brief-tip"></p>
+        <div class="row">
+          <button class="btn ghost" data-go="levels">← Rạn khác</button>
+          <button class="btn primary" id="dive-btn">🌊 Lặn xuống</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause -->
+    <section class="screen pause" id="screen-pause">
+      <div class="card">
+        <h2>Tạm dừng</h2>
+        <div class="col">
+          <button class="btn primary" id="resume-btn">▶ Chơi tiếp</button>
+          <button class="btn" id="restart-btn">↻ Chơi lại rạn này</button>
+          <button class="btn ghost" data-go="levels">🗺️ Chọn rạn</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section class="screen result" id="screen-result">
+      <div class="card">
+        <p class="eyebrow" id="result-kicker">Hoàn thành</p>
+        <h2 id="result-title">Rạn San Hô Nông</h2>
+        <div class="stars" id="result-stars"></div>
+        <dl class="tally" id="result-tally"></dl>
+        <div class="row" id="result-buttons"></div>
+      </div>
+    </section>
+
+    <!-- Help -->
+    <section class="screen help" id="screen-help">
+      <div class="card wide">
+        <header class="screen-head">
+          <button class="back" data-go="title">← Quay lại</button>
+          <h2>Cách chơi</h2>
+          <span></span>
+        </header>
+        <div class="help-grid">
+          <div class="help-item"><b>🖱️ Di chuyển</b><p>Cá bơi theo chuột hoặc ngón tay. Phím W A S D / mũi tên cũng được.</p></div>
+          <div class="help-item"><b>🍽️ Ăn</b><p>Nuốt mọi con cá <em>nhỏ hơn</em> bạn. Con lớn hơn sẽ nuốt bạn.</p></div>
+          <div class="help-item"><b>🔥 Combo</b><p>Ăn liên tiếp trong 2,4 giây để nhân điểm tới x8.</p></div>
+          <div class="help-item"><b>⚡ Cuồng Ăn</b><p>Đầy thanh thì bấm Space: 6 giây ăn được cả con to hơn, điểm nhân đôi.</p></div>
+          <div class="help-item"><b>🛡️ Bong bóng</b><p>Khiên đỡ một đòn, tia chớp tăng tốc, ngọc trai cộng điểm, sao nạp đầy Cuồng Ăn.</p></div>
+          <div class="help-item"><b>☠️ Nguy hiểm</b><p>Sứa và cá nóc phồng chích đau, làm đứt combo — nhưng khi Cuồng Ăn thì ăn được tuốt.</p></div>
+        </div>
+        <h3>Sổ tay loài cá</h3>
+        <div class="fishbook" id="fishbook"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

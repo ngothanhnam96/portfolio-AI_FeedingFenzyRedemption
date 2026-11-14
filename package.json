@@ -1,0 +1,15 @@
+{
+  "name": "reef-rush",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reef Rush - an original eat-or-be-eaten reef game for the browser.",
+  "type": "module",
+  "license": "BSD-3-Clause",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
