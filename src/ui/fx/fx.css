@@ -1,0 +1,46 @@
+/* fx.css — the post-processing layers over the game canvas: bloom, colour
+   grade, film grain, scanlines and screen flashes. Every class starts with
+   fx- so it never collides with the game's own styles.
+
+   All of these elements are created by post.js; nothing here is applied from
+   markup. This game imports only createPost, so the shared menu components
+   (.fx-panel, .fx-logo, .fx-btn, .fx-card, .fx-keys, .fx-backdrop,
+   .fx-banner) and the --fx-* accent tokens they read are not included. */
+
+/* ------------------------------------------------------- post-processing */
+
+.fx-bloom, .fx-grade, .fx-flash {
+  position: absolute;
+  pointer-events: none;
+}
+.fx-bloom { mix-blend-mode: screen; image-rendering: auto; z-index: 1; }
+.fx-grade { z-index: 2; }
+.fx-flash { z-index: 3; opacity: 0; }
+
+.fx-grain::after {
+  content: "";
+  position: absolute; inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  animation: fx-grain 0.9s steps(5) infinite;
+}
+@keyframes fx-grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(5%, -7%); }
+  60% { transform: translate(-3%, -4%); } 80% { transform: translate(7%, 6%); } 100% { transform: translate(0, 0); }
+}
+.fx-grade { overflow: hidden; }
+.fx-scanlines::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+/* styles.css already carries a universal `* { animation-duration: 0.01ms }`
+   under this query, which reaches the grain too — but by collapsing it rather
+   than stopping it. Switching it off outright is the honest result. */
+@media (prefers-reduced-motion: reduce) {
+  .fx-grain::after { animation: none !important; }
+}

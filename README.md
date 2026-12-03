@@ -79,3 +79,8 @@ starts the frenzy, P or Esc pauses, M mutes.
 
 BSD 3-Clause — see [LICENSE](LICENSE). An original game: no names, art or sound from any
 commercial title.
+
+
+## Visual finish
+
+The shared post-processing kit (`src/ui/fx/post.js`) adds bloom and light spill to light rays, plankton, treat bubbles and glowing deep-sea fish, plus flashes for a lost life and the frenzy.

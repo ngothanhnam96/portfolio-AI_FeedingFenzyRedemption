@@ -8,6 +8,7 @@
   <title>Reef Rush</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="src/ui/fx/fx.css">
 </head>
 <body data-screen="title">
   <div class="stage">
@@ -25,12 +26,12 @@
           <div class="hud-label">Điểm</div>
           <div class="hud-value" id="score">0</div>
         </div>
-        <button class="hud-icon" id="pause-btn" title="Tạm dừng (P)" aria-label="Tạm dừng">⏸</button>
+        <button class="hud-icon" id="pause-btn" title="Tạm dừng (P)" aria-label="Tạm dừng"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button>
       </div>
-      <div class="combo" id="combo" hidden><b id="combo-x">x2</b><i>COMBO</i></div>
+      <div class="combo" id="combo" hidden><b id="combo-x">x2</b><i>combo</i></div>
       <button class="frenzy" id="frenzy-btn" type="button">
         <span class="frenzy-fill" id="frenzy-fill"></span>
-        <span class="frenzy-label">⚡ CUỒNG ĂN <small>Space</small></span>
+        <span class="frenzy-label"><span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> Cuồng Ăn</span> <small>Space</small></span>
       </button>
     </div>
 
@@ -45,25 +46,25 @@
         <span class="rank-badge" id="rank-icon">🐡</span>
         <span id="rank-name">Cá Con</span>
         <span class="dot">•</span>
-        <span><b id="rank-stars">0</b>/24 ⭐</span>
+        <span class="num"><b id="rank-stars">0</b>/24 <span class="star">★</span></span>
       </div>
       <div class="menu">
-        <button class="btn primary" id="play-btn">▶ Chơi</button>
-        <button class="btn" id="levels-btn">🗺️ Chọn rạn</button>
-        <button class="btn ghost" id="help-btn">❓ Cách chơi</button>
+        <button class="btn primary" id="play-btn"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15a.5.5 0 0 0 .77.42l11.5-7.5a.5.5 0 0 0 0-.84L7.77 4.08A.5.5 0 0 0 7 4.5z"/></svg> Chơi</button>
+        <button class="btn" id="levels-btn"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 5.9 9.9 3.8a2 2 0 0 0-1.8 0L3.6 6A1 1 0 0 0 3 7v12.4a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V4.6a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0z"/><path d="M15 5.8v15"/><path d="M9 3.2v15"/></svg> Chọn rạn</button>
+        <button class="btn ghost" id="help-btn"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg> Cách chơi</button>
       </div>
       <div class="sound-strip">
-        <button class="chip" id="music-btn" aria-pressed="true">🎵 Nhạc</button>
-        <button class="chip" id="sound-btn" aria-pressed="true">🔊 Âm thanh</button>
+        <button class="chip" id="music-btn" aria-pressed="true"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> Nhạc</button>
+        <button class="chip" id="sound-btn" aria-pressed="true"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg> Âm thanh</button>
       </div>
     </section>
 
     <!-- Level select -->
     <section class="screen levels" id="screen-levels">
       <header class="screen-head">
-        <button class="back" data-go="title">← Quay lại</button>
+        <button class="back" data-go="title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Quay lại</button>
         <h2>Chọn rạn san hô</h2>
-        <span class="stars-total"><b id="levels-stars">0</b> ⭐</span>
+        <span class="stars-total"><b id="levels-stars">0</b> ★</span>
       </header>
       <div class="level-grid" id="level-grid"></div>
     </section>
@@ -80,8 +81,8 @@
         </div>
         <p class="tip" id="brief-tip"></p>
         <div class="row">
-          <button class="btn ghost" data-go="levels">← Rạn khác</button>
-          <button class="btn primary" id="dive-btn">🌊 Lặn xuống</button>
+          <button class="btn ghost" data-go="levels"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Rạn khác</button>
+          <button class="btn primary" id="dive-btn"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg> Lặn xuống</button>
         </div>
       </div>
     </section>
@@ -91,9 +92,9 @@
       <div class="card">
         <h2>Tạm dừng</h2>
         <div class="col">
-          <button class="btn primary" id="resume-btn">▶ Chơi tiếp</button>
-          <button class="btn" id="restart-btn">↻ Chơi lại rạn này</button>
-          <button class="btn ghost" data-go="levels">🗺️ Chọn rạn</button>
+          <button class="btn primary" id="resume-btn"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15a.5.5 0 0 0 .77.42l11.5-7.5a.5.5 0 0 0 0-.84L7.77 4.08A.5.5 0 0 0 7 4.5z"/></svg> Chơi tiếp</button>
+          <button class="btn" id="restart-btn"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Chơi lại rạn này</button>
+          <button class="btn ghost" data-go="levels"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 5.9 9.9 3.8a2 2 0 0 0-1.8 0L3.6 6A1 1 0 0 0 3 7v12.4a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V4.6a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0z"/><path d="M15 5.8v15"/><path d="M9 3.2v15"/></svg> Chọn rạn</button>
         </div>
       </div>
     </section>
@@ -113,17 +114,17 @@
     <section class="screen help" id="screen-help">
       <div class="card wide">
         <header class="screen-head">
-          <button class="back" data-go="title">← Quay lại</button>
+          <button class="back" data-go="title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Quay lại</button>
           <h2>Cách chơi</h2>
           <span></span>
         </header>
         <div class="help-grid">
-          <div class="help-item"><b>🖱️ Di chuyển</b><p>Cá bơi theo chuột hoặc ngón tay. Phím W A S D / mũi tên cũng được.</p></div>
-          <div class="help-item"><b>🍽️ Ăn</b><p>Nuốt mọi con cá <em>nhỏ hơn</em> bạn. Con lớn hơn sẽ nuốt bạn.</p></div>
-          <div class="help-item"><b>🔥 Combo</b><p>Ăn liên tiếp trong 2,4 giây để nhân điểm tới x8.</p></div>
-          <div class="help-item"><b>⚡ Cuồng Ăn</b><p>Đầy thanh thì bấm Space: 6 giây ăn được cả con to hơn, điểm nhân đôi.</p></div>
-          <div class="help-item"><b>🛡️ Bong bóng</b><p>Khiên đỡ một đòn, tia chớp tăng tốc, ngọc trai cộng điểm, sao nạp đầy Cuồng Ăn.</p></div>
-          <div class="help-item"><b>☠️ Nguy hiểm</b><p>Sứa và cá nóc phồng chích đau, làm đứt combo — nhưng khi Cuồng Ăn thì ăn được tuốt.</p></div>
+          <div class="help-item"><b><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.04 4.65a.5.5 0 0 1 .61-.61l15.9 5.9a.5.5 0 0 1-.04.95l-6.1 1.83a1 1 0 0 0-.67.67l-1.83 6.1a.5.5 0 0 1-.95.04z"/></svg> Di chuyển</b><p>Cá bơi theo chuột hoặc ngón tay. Phím W A S D / mũi tên cũng được.</p></div>
+          <div class="help-item"><b><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg> Ăn</b><p>Nuốt mọi con cá <em>nhỏ hơn</em> bạn. Con lớn hơn sẽ nuốt bạn.</p></div>
+          <div class="help-item"><b><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Combo</b><p>Ăn liên tiếp trong 2,4 giây để nhân điểm tới x8.</p></div>
+          <div class="help-item"><b><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> Cuồng Ăn</b><p>Đầy thanh thì bấm Space: 6 giây ăn được cả con to hơn, điểm nhân đôi.</p></div>
+          <div class="help-item"><b><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Bong bóng</b><p>Khiên đỡ một đòn, tia chớp tăng tốc, ngọc trai cộng điểm, sao nạp đầy Cuồng Ăn.</p></div>
+          <div class="help-item"><b><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></svg> Nguy hiểm</b><p>Sứa và cá nóc phồng chích đau, làm đứt combo — nhưng khi Cuồng Ăn thì ăn được tuốt.</p></div>
         </div>
         <h3>Sổ tay loài cá</h3>
         <div class="fishbook" id="fishbook"></div>

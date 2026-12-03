@@ -9,6 +9,8 @@ import { SPECIES } from "./core/species.js";
 import { drawFish } from "./ui/art.js";
 import { createAudio } from "./ui/audio.js";
 import { createInput } from "./ui/input.js";
+import { icon } from "./ui/icons.js";
+import { createPost } from "./ui/fx/post.js";
 import { createRenderer } from "./ui/render.js";
 import { load, save } from "./ui/storage.js";
 import { initAnalytics, track } from "./ui/analytics.js";
@@ -18,6 +20,8 @@ const body = document.body;
 const canvas = $("sea");
 
 const renderer = createRenderer(canvas);
+// Glow on light rays, plankton, treat bubbles and the frenzy rainbow; the reef draws its own vignette.
+const post = createPost(canvas, { bloom: 0.55, blur: 10, scale: 0.25, threshold: 3, exposure: 0.62, vignette: 0, spill: 0.3, grain: true });
 const audio = createAudio();
 const input = createInput(canvas, renderer.toWorld, {
   onPause: () => (screen === "play" ? pause() : screen === "pause" ? resume() : null),
@@ -139,15 +143,15 @@ function finish() {
   $("result-tally").innerHTML = tally.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 
   const buttons = [];
-  if (cleared && levelIndex + 1 < LEVEL_COUNT) buttons.push('<button class="btn primary" data-act="next">Rạn tiếp theo →</button>');
-  buttons.push(`<button class="btn${cleared ? "" : " primary"}" data-act="retry">↻ Chơi lại</button>`);
-  buttons.push('<button class="btn ghost" data-go="levels">🗺️ Chọn rạn</button>');
+  if (cleared && levelIndex + 1 < LEVEL_COUNT) buttons.push(`<button class="btn primary" data-act="next">Rạn tiếp theo ${icon("arrow", 18)}</button>`);
+  buttons.push(`<button class="btn${cleared ? "" : " primary"}" data-act="retry">${icon("rotate", 18)} Chơi lại</button>`);
+  buttons.push(`<button class="btn ghost" data-go="levels">${icon("map", 18)} Chọn rạn</button>`);
   $("result-buttons").innerHTML = buttons.join("");
 
   if (cleared) {
     audio.clear();
-    if (outcome.best) toast("🏆 Kỷ lục mới!");
-    else if (levelIndex + 1 === progress.unlocked - 1) toast("🔓 Mở khóa rạn mới!");
+    if (outcome.best) toast("Kỷ lục mới");
+    else if (levelIndex + 1 === progress.unlocked - 1) toast("Đã mở khóa rạn mới");
   } else {
     audio.fail();
   }
@@ -173,7 +177,10 @@ function frame(now) {
   }
 
   const shown = (screen === "play" || screen === "pause" || screen === "result") ? game : attract;
-  if (shown) renderer.draw(shown, clock);
+  if (shown) {
+    renderer.draw(shown, clock);
+    post.frame();
+  }
   requestAnimationFrame(frame);
 }
 
@@ -188,8 +195,8 @@ function react() {
   seen.combo = game.combo;
   if (stats.stings > seen.stings) { audio.sting(); seen.stings = stats.stings; }
   if (stats.pickups > seen.pickups) { audio.pickup(); seen.pickups = stats.pickups; }
-  if (game.lives < seen.lives) { audio.chomp(); seen.lives = game.lives; }
-  if (game.player.frenzy > 0 && seen.frenzy <= 0) audio.frenzy();
+  if (game.lives < seen.lives) { audio.chomp(); post.flash("#ff3b5c", 260, 0.35); seen.lives = game.lives; }
+  if (game.player.frenzy > 0 && seen.frenzy <= 0) { audio.frenzy(); post.flash("#ffe066", 320, 0.3); }
   seen.frenzy = game.player.frenzy;
 }
 
@@ -198,7 +205,7 @@ function syncHud() {
   const pct = Math.round(grownShare(game) * 100);
   if (hudCache.pct !== pct) {
     $("grow-fill").style.width = `${pct}%`;
-    $("grow-text").textContent = game.level.boss && pct >= 100 ? "Ăn kẻ săn mồi!" : `${pct}%`;
+    $("grow-text").textContent = game.level.boss && pct >= 100 ? "Ăn kẻ săn mồi" : `${pct}%`;
     hudCache.pct = pct;
   }
   if (hudCache.score !== game.score) {
@@ -243,16 +250,16 @@ function buildLevels() {
     const open = isUnlocked(progress, i);
     const stars = progress.stars[level.id] ?? 0;
     const best = progress.best[level.id];
-    const icon = level.boss ? (level.boss.species === "orca" ? "🐋" : "🦈") : ["🐠", "🪸", "🌿", "⚓", "🧊", "✨", "🌋", "🌊"][i];
+    const art = level.boss ? (level.boss.species === "orca" ? "🐋" : "🦈") : ["🐠", "🪸", "🌿", "⚓", "🧊", "✨", "🌋", "🌊"][i];
     return `
       <button class="level" data-level="${i}" ${open ? "" : "disabled"}>
-        <div class="level-art" style="background: linear-gradient(170deg, ${level.biome.water[0]}, ${level.biome.water[1]})"><span>${icon}</span></div>
+        <div class="level-art" style="background: linear-gradient(170deg, ${level.biome.water[0]}, ${level.biome.water[1]})"><span>${art}</span></div>
         <div class="level-body">
           <b>${i + 1}. ${level.name}</b>
           <small>Cỡ cần đạt ${Math.round(level.goal)}${best ? ` • KL ${best.toLocaleString("vi-VN")}` : ""}</small>
           <div class="level-stars">${[0, 1, 2].map((s) => (s < stars ? "★" : "<i>★</i>")).join("")}</div>
         </div>
-        ${open ? "" : '<div class="lock">🔒</div>'}
+        ${open ? "" : `<div class="lock">${icon("lock", 28)}</div>`}
       </button>`;
   }).join("");
   $("levels-stars").textContent = totalStars(progress);
@@ -283,7 +290,7 @@ function syncTitle() {
   $("rank-icon").textContent = rank.icon;
   $("rank-name").textContent = rank.name;
   $("rank-stars").textContent = totalStars(progress);
-  $("play-btn").textContent = progress.unlocked > 1 ? "▶ Chơi tiếp" : "▶ Chơi";
+  $("play-btn").innerHTML = `${icon("play", 18)} ${progress.unlocked > 1 ? "Chơi tiếp" : "Chơi"}`;
 }
 
 function toggleSound() {
