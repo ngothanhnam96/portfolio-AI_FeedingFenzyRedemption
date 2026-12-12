@@ -5,18 +5,22 @@ import { clearBonus, createGame, progress as grownShare, step, stockReef } from 
 import { LEVELS, LEVEL_COUNT, starsFor } from "./core/levels.js";
 import { decide } from "./core/pilot.js";
 import { isUnlocked, rankOf, recordRun, restoreProgress, totalStars } from "./core/progress.js";
-import { SPECIES } from "./core/species.js";
-import { drawFish } from "./ui/art.js";
+import { SPECIES, speciesById } from "./core/species.js";
+import { drawFish, drawPickup, drawPlayer } from "./ui/art.js";
 import { createAudio } from "./ui/audio.js";
 import { createInput } from "./ui/input.js";
 import { icon } from "./ui/icons.js";
+import { pips, progress as bar } from "./ui/fx/kit.js";
 import { createPost } from "./ui/fx/post.js";
 import { createRenderer } from "./ui/render.js";
 import { load, save } from "./ui/storage.js";
 import { initAnalytics, track } from "./ui/analytics.js";
 
 const $ = (id) => document.getElementById(id);
+// With reduced motion asked for, only the game itself moves: the reef behind menus holds still.
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const body = document.body;
+const growBar = bar($("grow"), "Độ lớn");
 const canvas = $("sea");
 
 const renderer = createRenderer(canvas);
@@ -26,6 +30,7 @@ const audio = createAudio();
 const input = createInput(canvas, renderer.toWorld, {
   onPause: () => (screen === "play" ? pause() : screen === "pause" ? resume() : null),
   onMute: () => toggleSound(),
+  playing: () => screen === "play",
 });
 
 let progress = restoreProgress(load("progress", null));
@@ -43,7 +48,29 @@ function show(name) {
   screen = name;
   body.dataset.screen = name;
   $("hud").setAttribute("aria-hidden", String(name !== "play"));
+  $("hud").inert = name !== "play";
   if (name === "title" || name === "levels" || name === "help") startAttract();
+  focusScreen(name);
+}
+
+/** Put the keyboard on the screen's next step; during play, on nothing. */
+function focusScreen(name) {
+  if (name === "play") {
+    document.activeElement?.blur();
+    return;
+  }
+  const targets = {
+    title: "#play-btn", brief: "#dive-btn", pause: "#resume-btn", help: "#screen-help .back",
+    result: "#result-buttons button", levels: ".level:not(:disabled)",
+  };
+  const found = [...document.querySelectorAll(targets[name])];
+  // On the level list, the furthest reef you have opened is the likely one.
+  (name === "levels" ? found.at(-1) : found[0])?.focus();
+}
+
+/** Three drawn stars, the first `earned` of them filled. */
+function starRow(earned, size) {
+  return [0, 1, 2].map((i) => `<${i < earned ? "b" : "i"}>${icon("star", size)}</${i < earned ? "b" : "i"}>`).join("");
 }
 
 function toast(text, ms = 2200) {
@@ -90,7 +117,8 @@ function openBrief(index) {
   $("brief-no").textContent = `Rạn ${index + 1} / ${LEVEL_COUNT}`;
   $("brief-name").textContent = level.name;
   $("brief-goal").textContent = Math.round(level.goal);
-  $("brief-boss").textContent = level.boss ? (level.boss.species === "orca" ? "🐋" : "🦈") : "—";
+  $("brief-boss").textContent = level.boss ? speciesById(level.boss.species).name : "—";
+  $("brief-boss").classList.toggle("name", Boolean(level.boss));
   $("brief-best").textContent = progress.best[level.id] ? progress.best[level.id].toLocaleString("vi-VN") : "—";
   $("brief-tip").textContent = level.tip;
   startAttract(index);
@@ -129,7 +157,8 @@ function finish() {
   $("result-kicker").textContent = cleared ? "Sạch bóng rạn này" : "Bạn đã thành bữa tối";
   $("result-title").textContent = level.name;
   const stars = cleared ? outcome.stars : 0;
-  $("result-stars").innerHTML = [0, 1, 2].map((i) => (i < stars ? "<b>★</b>" : "<i>★</i>")).join("");
+  $("result-stars").innerHTML = starRow(stars, 40);
+  $("result-stars").setAttribute("aria-label", `Sao: ${stars} / 3`);
 
   const tally = [
     ["Điểm", `<span class="big">${game.score.toLocaleString("vi-VN")}</span>`],
@@ -143,9 +172,9 @@ function finish() {
   $("result-tally").innerHTML = tally.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 
   const buttons = [];
-  if (cleared && levelIndex + 1 < LEVEL_COUNT) buttons.push(`<button class="btn primary" data-act="next">Rạn tiếp theo ${icon("arrow", 18)}</button>`);
-  buttons.push(`<button class="btn${cleared ? "" : " primary"}" data-act="retry">${icon("rotate", 18)} Chơi lại</button>`);
-  buttons.push(`<button class="btn ghost" data-go="levels">${icon("map", 18)} Chọn rạn</button>`);
+  if (cleared && levelIndex + 1 < LEVEL_COUNT) buttons.push(`<button class="fx-btn" data-act="next">Rạn tiếp theo ${icon("arrow", 18)}</button>`);
+  buttons.push(`<button class="${cleared ? "fx-btn-ghost" : "fx-btn"}" data-act="retry">${icon("rotate", 18)} Chơi lại</button>`);
+  buttons.push(`<button class="fx-btn-ghost" data-go="levels">${icon("map", 18)} Chọn rạn</button>`);
   $("result-buttons").innerHTML = buttons.join("");
 
   if (cleared) {
@@ -171,14 +200,14 @@ function frame(now) {
     react();
     syncHud();
     if (game.phase !== "play") finish();
-  } else if (attract && screen !== "pause" && screen !== "result") {
+  } else if (attract && screen !== "pause" && screen !== "result" && !calm.matches) {
     step(attract, dt, decide(attract));
     if (attract.phase !== "play") startAttract(attract.levelIndex);
   }
 
   const shown = (screen === "play" || screen === "pause" || screen === "result") ? game : attract;
   if (shown) {
-    renderer.draw(shown, clock);
+    renderer.draw(shown, calm.matches && screen !== "play" ? 0 : clock);
     post.frame();
   }
   requestAnimationFrame(frame);
@@ -204,8 +233,8 @@ let hudCache = {};
 function syncHud() {
   const pct = Math.round(grownShare(game) * 100);
   if (hudCache.pct !== pct) {
-    $("grow-fill").style.width = `${pct}%`;
-    $("grow-text").textContent = game.level.boss && pct >= 100 ? "Ăn kẻ săn mồi" : `${pct}%`;
+    const hunting = game.level.boss && pct >= 100;
+    growBar.set(pct, 100, hunting ? "warn" : "good", hunting ? "Ăn kẻ săn mồi" : `${pct}%`);
     hudCache.pct = pct;
   }
   if (hudCache.score !== game.score) {
@@ -213,7 +242,7 @@ function syncHud() {
     hudCache.score = game.score;
   }
   if (hudCache.lives !== game.lives) {
-    $("lives").innerHTML = [0, 1, 2].map((i) => `<i class="${i < game.lives ? "" : "spent"}">🐟</i>`).join("");
+    pips($("lives"), game.lives, 3, "fish", "Mạng còn lại");
     hudCache.lives = game.lives;
   }
   const combo = game.combo >= 2 ? Math.min(game.combo, 8) : 0;
@@ -237,7 +266,7 @@ function syncHud() {
     hudCache.live = live;
   }
   if (hudCache.level !== game.levelIndex) {
-    $("hud-level").textContent = game.level.name;
+    growBar.label(game.level.name);
     hudCache.level = game.levelIndex;
   }
 }
@@ -250,19 +279,44 @@ function buildLevels() {
     const open = isUnlocked(progress, i);
     const stars = progress.stars[level.id] ?? 0;
     const best = progress.best[level.id];
-    const art = level.boss ? (level.boss.species === "orca" ? "🐋" : "🦈") : ["🐠", "🪸", "🌿", "⚓", "🧊", "✨", "🌋", "🌊"][i];
+    const mascot = level.boss?.species ?? level.spawn[Math.min(i + 2, level.spawn.length - 1)].id;
     return `
-      <button class="level" data-level="${i}" ${open ? "" : "disabled"}>
-        <div class="level-art" style="background: linear-gradient(170deg, ${level.biome.water[0]}, ${level.biome.water[1]})"><span>${art}</span></div>
+      <button class="level fx-card" data-level="${i}" ${open ? "" : "disabled"}>
+        <div class="level-art" style="background: linear-gradient(170deg, ${level.biome.water[0]}, ${level.biome.water[1]})"><canvas width="216" height="144" data-mascot="${mascot}" aria-hidden="true"></canvas></div>
         <div class="level-body">
           <b>${i + 1}. ${level.name}</b>
           <small>Cỡ cần đạt ${Math.round(level.goal)}${best ? ` • KL ${best.toLocaleString("vi-VN")}` : ""}</small>
-          <div class="level-stars">${[0, 1, 2].map((s) => (s < stars ? "★" : "<i>★</i>")).join("")}</div>
+          <div class="level-stars" role="img" aria-label="Sao: ${stars} / 3">${starRow(stars, 16)}</div>
         </div>
         ${open ? "" : `<div class="lock">${icon("lock", 28)}</div>`}
       </button>`;
   }).join("");
   $("levels-stars").textContent = totalStars(progress);
+  for (const node of grid.querySelectorAll("canvas")) paintFish(node, node.dataset.mascot, 30, 2);
+}
+
+/** One still fish in the middle of a small canvas, drawn by the game's own art. */
+function paintFish(node, id, size, scale = 1) {
+  const species = speciesById(id);
+  const ctx = node.getContext("2d");
+  const fit = species.shape === "shark" ? 0.62 : species.behaviour === "jelly" ? 0.7 : 1;
+  ctx.save();
+  ctx.clearRect(0, 0, node.width, node.height);
+  ctx.translate(node.width / 2, node.height / 2);
+  ctx.scale(scale * fit, scale * fit);
+  drawFish(ctx, { x: 0, y: 0, size, face: 1, phase: 0, puff: 0, vx: 40, vy: 0 }, species, 0.3);
+  ctx.restore();
+}
+
+/** The treat bubbles in "How to play", drawn by the same code as in the water. */
+function paintTreats() {
+  for (const node of document.querySelectorAll("canvas[data-treat]")) {
+    const ctx = node.getContext("2d");
+    ctx.save();
+    ctx.scale(2, 2);
+    drawPickup(ctx, { kind: node.dataset.treat, x: 22, y: 22, phase: 0, life: 9 }, 0);
+    ctx.restore();
+  }
 }
 
 function buildFishbook() {
@@ -287,7 +341,6 @@ function buildFishbook() {
 
 function syncTitle() {
   const rank = rankOf(progress);
-  $("rank-icon").textContent = rank.icon;
   $("rank-name").textContent = rank.name;
   $("rank-stars").textContent = totalStars(progress);
   $("play-btn").innerHTML = `${icon("play", 18)} ${progress.unlocked > 1 ? "Chơi tiếp" : "Chơi"}`;
@@ -326,6 +379,14 @@ document.addEventListener("click", (event) => {
   }
 });
 
+document.addEventListener("keydown", (event) => {
+  if (event.code !== "Escape") return;
+  const back = { levels: "title", help: "title", brief: "levels" }[screen];
+  if (!back) return;
+  if (back === "levels") buildLevels();
+  show(back);
+});
+
 $("play-btn").addEventListener("click", () => { audio.unlock(); openBrief(Math.min(progress.unlocked - 1, LEVEL_COUNT - 1)); });
 $("levels-btn").addEventListener("click", () => { buildLevels(); show("levels"); });
 $("help-btn").addEventListener("click", () => show("help"));
@@ -354,7 +415,9 @@ audio.setSound(load("sound", true) !== false);
 audio.setMusic(load("music", true) !== false);
 $("sound-btn").setAttribute("aria-pressed", String(audio.state.sound));
 $("music-btn").setAttribute("aria-pressed", String(audio.state.music));
+drawPlayer($("logo-fish").getContext("2d"), { x: 120, y: 75, size: 42, vx: 60, vy: 0, face: 1, bite: 0, invuln: 0, shield: 0 }, 0.4);
 buildFishbook();
+paintTreats();
 buildLevels();
 syncTitle();
 show("title");

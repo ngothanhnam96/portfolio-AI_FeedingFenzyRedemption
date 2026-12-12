@@ -85,3 +85,17 @@ test("shade lightens and darkens without leaving the colour space", () => {
     for (const n of parts) assert.ok(n >= 0 && n <= 255, value);
   }
 });
+
+test("with reduced motion the protected player fades instead of blinking", () => {
+  // Every opacity the drawing sets, at two moments a blink would tell apart.
+  const alphas = (calm) => [0.1, 0.17].map((t) => {
+    const ctx = fakeCtx();
+    const seen = [];
+    const spy = new Proxy(ctx, { set(obj, prop, value) { if (prop === "globalAlpha") seen.push(value); obj[prop] = value; return true; } });
+    drawPlayer(spy, { ...base, size: 20, bite: 0, invuln: 1, shield: 0 }, t, { calm });
+    return seen[0];
+  });
+  assert.deepEqual(alphas(true), [0.6, 0.6]);
+  const [first, second] = alphas(false);
+  assert.notEqual(first, second);
+});

@@ -13,8 +13,9 @@ src/core/   pure rules: no DOM, deterministic, fully tested
   rng.js        mulberry32 and weighted picks
 src/ui/     browser side
   art.js        fish, player and treat drawing (canvas paths, gradients)
-  scene.js      water, light rays, caustics, scenery, plankton, bubbles
-  render.js     one frame: draw order, auras, effects, screen shake, frenzy border
+  scene.js      water, light rays, far layers, sand litter, scenery, foreground, bubbles
+  effects.js    responses to bites, hits and treats; hurt wash, frenzy glow, swim trail
+  render.js     one frame: draw order, auras, screen shake
   input.js      pointer and keyboard steering
   audio.js      synthesised sound effects and a slow chord pad
 src/main.js screens, game loop, HUD, sounds triggered by state changes
@@ -56,17 +57,17 @@ before you find a meal.
   Sharks get a toothy mouth. Glowing species get a shadow glow.
 - Draw order:
   1. Water gradient and light rays.
-  2. Far hills.
-  3. Sand.
+  2. Two silhouette layers shaped by the reef, sliding slightly against the player.
+  3. Sand and its pebbles, shells and starfish.
   4. Far scenery.
   5. Treats.
   6. Fish, smallest first.
-  7. Player.
-  8. Near scenery.
+  7. Swim trail and player.
+  8. Near scenery and corner leaves.
   9. Effects.
   10. Plankton and bubbles.
-  11. Caustics and vignette.
-  12. Frenzy border and hurt flash.
+  11. Surface glints and vignette.
+  12. Frenzy glow and hurt wash.
 - Within a short distance of you, food glows warm and threats glow red.
 - The HUD is DOM (crisp text) laid over the canvas. It is updated only when a value changes.
 - The title screen runs a live autopilot game behind a blurred glass overlay, so the first

@@ -475,7 +475,7 @@ function eat(state, fish, species) {
   state.stats.biggest = Math.max(state.stats.biggest, p.size);
   state.shake = Math.max(state.shake, fish.boss ? 0.7 : Math.min(0.22, fish.size / 220));
 
-  addEffect(state, { kind: "bite", x: fish.x, y: fish.y, size: fish.size, life: 0.45 });
+  addEffect(state, { kind: "bite", x: fish.x, y: fish.y, size: fish.size, species: fish.species, life: 0.45 });
   addEffect(state, { kind: "score", x: fish.x, y: fish.y, life: 0.95, value: points, combo: mult });
   if (fish.boss) {
     state.bossEaten = true;

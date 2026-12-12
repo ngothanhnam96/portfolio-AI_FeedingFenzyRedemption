@@ -22,6 +22,7 @@ export function createInput(canvas, toWorld, hooks = {}) {
       mode = "keys";
       event.preventDefault();
     } else if (event.code === "Space") {
+      if (event.target?.closest?.("button") && !hooks.playing?.()) return;
       frenzyWanted = true;
       event.preventDefault();
     } else if (event.code === "KeyP" || event.code === "Escape") {
