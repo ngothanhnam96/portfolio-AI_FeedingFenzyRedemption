@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3f9a2f?style=flat-square"> <img alt="tests" src="https://img.shields.io/badge/tests-78%20passing-3f9a2f?style=flat-square"> <img alt="levels" src="https://img.shields.io/badge/levels-8%2B-1b8fb5?style=flat-square"> <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-f6c445?style=flat-square">
+  <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3f9a2f?style=flat-square"> <img alt="tests" src="https://img.shields.io/badge/tests-78%20passing-3f9a2f?style=flat-square"> <img alt="levels" src="https://img.shields.io/badge/levels-8-1b8fb5?style=flat-square"> <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-f6c445?style=flat-square">
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@ bubble is drawn in code on a canvas, and the sound is made with WebAudio.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screens/title.png" alt="Title screen"><br><b>Title screen</b><br><sub>Pick a level and see your best score.</sub></td>
+    <td width="50%"><img src="docs/screens/title.png" alt="Title screen"><br><b>Title screen</b><br><sub>Pick a reef; stars are kept for each level.</sub></td>
     <td width="50%"><img src="docs/screens/reef.png" alt="Rạn San Hô Nông"><br><b>Rạn San Hô Nông</b><br><sub>The shallow reef, where you start small.</sub></td>
   </tr>
   <tr>
