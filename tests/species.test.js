@@ -4,7 +4,7 @@ import { PLAYER } from "../src/core/constants.js";
 import { SPECIES, averageSize, isHazard, speciesById } from "../src/core/species.js";
 
 const BEHAVIOURS = new Set(["drift", "dart", "hunt", "jelly", "puffer", "boss"]);
-const SHAPES = new Set(["round", "long", "flat", "ball", "bell", "shark"]);
+const SHAPES = new Set(["round", "long", "flat", "ball", "bell", "shark", "orca"]);
 const HEX = /^#[0-9a-f]{6}$/i;
 
 test("every species is described completely and sanely", () => {

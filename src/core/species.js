@@ -20,7 +20,7 @@
  * @property {string} belly     lighter underside
  * @property {string} fin       fins and tail
  * @property {string[]} [stripes]
- * @property {string} [shape]   renderer hint: round | long | flat | bell | ball | shark
+ * @property {string} [shape]   renderer hint: round | long | flat | bell | ball | shark | orca
  * @property {number} [points]  score weight (defaults to the size)
  * @property {boolean} [hazard] touching it hurts instead of feeding you
  * @property {boolean} [glow]   bioluminescent
@@ -78,7 +78,7 @@ export const SPECIES = [
     points: 600,
   },
   {
-    id: "orca", name: "Cá voi sát thủ", behaviour: "boss", shape: "shark",
+    id: "orca", name: "Cá voi sát thủ", behaviour: "boss", shape: "orca",
     size: [146, 146], speed: 142, body: "#20262e", belly: "#f3f7fb", fin: "#0b0e12",
     points: 1200,
   },

@@ -50,6 +50,10 @@ before you find a meal.
 | jelly | fire jellyfish | Bobs up and down and always stings (edible only during a frenzy) |
 | boss | shark, orca | Hunts hard and stays in the reef; panics once you outgrow it |
 
+The orca has its own body shape (`orca` in `src/ui/art.js`): a blunt head, deep chest, tall dorsal fin
+and level flukes, with the white eye patch, white throat and belly lobe, and grey saddle of a real
+killer whale, so it no longer reads as a dark shark.
+
 ## Rendering and UX
 
 - Every fish is drawn from the same parts: a gradient body, a tail that wags faster when the

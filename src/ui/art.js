@@ -53,6 +53,7 @@ const PROFILE = {
   flat:  { L: 1.05, D: 1.02, ped: 0.13, shoulder: 0.36, snout: 0.44, belly: 1.04 },
   ball:  { L: 1.00, D: 1.00, ped: 0.30, shoulder: 0.40, snout: 0.60, belly: 1.00 },
   shark: { L: 1.70, D: 0.84, ped: 0.15, shoulder: 0.30, snout: 0.80, belly: 0.86 },
+  orca:  { L: 1.62, D: 0.98, ped: 0.17, shoulder: 0.34, snout: 0.62, belly: 0.90 }, // blunt head, deep chest
 };
 
 // Fin sizes as a fraction of the body's half depth, and the cut of the tail.
@@ -64,7 +65,9 @@ const FINS = {
   flat:  { dorsal: 0.52, anal: 0.44, pect: 0.42, tail: { span: 0.64, spread: 0.72, notch: 0.90 } },
   ball:  { dorsal: 0.30, anal: 0.26, pect: 0.42, tail: { span: 0.56, spread: 0.54, notch: 0.92 } },
   shark: { dorsal: 0.72, anal: 0.32, pect: 0.74, tail: { span: 0.88, spread: 0.92, notch: 0.50 } },
+  orca:  { dorsal: 1.15, anal: 0.28, pect: 0.95, tail: { span: 0.80, spread: 0.96, notch: 0.62 } },
 };
+const isShark = (shape) => shape === "shark" || shape === "orca";
 
 function profileOf(shape) { return PROFILE[shape] ?? PROFILE.round; }
 function finsOf(shape) { return FINS[shape] ?? FINS.round; }
@@ -152,7 +155,7 @@ function drawTail(ctx, species, size, wag) {
   const span = size * p.L * cut.span * 0.62;
   const spread = size * p.D * cut.spread * 1.15;
   // A shark's tail is heterocercal: the upper lobe is markedly the longer one.
-  const upper = species.shape === "shark" ? spread * 1.22 : spread;
+  const upper = species.shape === "shark" ? spread * 1.22 : spread; // an orca's flukes are level
 
   ctx.save();
   ctx.translate(-size * p.L, 0);
@@ -190,7 +193,7 @@ function drawFins(ctx, species, size, wag) {
   const B = D * p.belly;
   const sway = Math.sin(wag * 2) * size * 0.06;
 
-  if (species.shape === "shark") {
+  if (isShark(species.shape)) {
     // The one unmistakable silhouette: a tall, raked, solid dorsal.
     ctx.fillStyle = species.fin;
     ctx.beginPath();
@@ -453,6 +456,41 @@ function drawSpikes(ctx, size, puff) {
   }
 }
 
+/**
+ * The killer whale's livery: a white patch behind and above the eye, a grey saddle behind the
+ * dorsal fin, and a white throat that sweeps up the flank in a pointed lobe. Clipped to the body
+ * so it follows the outline.
+ */
+function drawOrcaMarks(ctx, species, size, puff) {
+  const p = profileOf(species.shape);
+  const L = size * p.L;
+  const D = size * p.D;
+  ctx.save();
+  bodyPath(ctx, species.shape, size, puff);
+  ctx.clip();
+  // throat and belly: white up to a lobe on the flank
+  ctx.fillStyle = "#f6f9fc";
+  ctx.beginPath();
+  ctx.moveTo(L * 1.05, D * 0.06);
+  ctx.quadraticCurveTo(L * 0.62, D * 0.16, L * 0.30, D * 0.02);
+  ctx.quadraticCurveTo(-L * 0.02, D * 0.30, -L * 0.50, D * 0.20);
+  ctx.lineTo(-L * 0.58, D * 1.2);
+  ctx.lineTo(L * 1.05, D * 1.2);
+  ctx.closePath();
+  ctx.fill();
+  // the eye patch
+  ctx.fillStyle = "#f6f9fc";
+  ctx.beginPath();
+  ctx.ellipse(size * 0.50, -size * 0.36, size * 0.30, size * 0.11, -0.28, 0, TAU);
+  ctx.fill();
+  // the grey saddle
+  ctx.fillStyle = "rgba(150, 160, 172, 0.55)";
+  ctx.beginPath();
+  ctx.ellipse(-L * 0.08, -D * 0.62, L * 0.17, D * 0.20, 0.25, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+}
+
 /** A shark's jaw: gum line, teeth, and the five gill slits behind the eye. */
 function drawSharkHead(ctx, species, size) {
   const p = profileOf(species.shape);
@@ -476,6 +514,7 @@ function drawSharkHead(ctx, species, size) {
     ctx.closePath();
     ctx.fill();
   }
+  if (species.shape === "orca") return; // an orca has no gill slits
   ctx.strokeStyle = shade(species.body, -0.4);
   ctx.globalAlpha = 0.6;
   ctx.lineWidth = Math.max(0.8, size * 0.03);
@@ -542,6 +581,7 @@ export function drawFish(ctx, fish, species, t, opts = {}) {
   // On the body: pattern, then scales, then the wet highlight over the lot.
   drawPattern(ctx, species, size, puff);
   drawSheen(ctx, species, size, puff);
+  if (species.shape === "orca") drawOrcaMarks(ctx, species, size, puff);
   drawGillAndLine(ctx, species, size, puff);
 
   bodyPath(ctx, species.shape, size, puff);
@@ -549,7 +589,7 @@ export function drawFish(ctx, fish, species, t, opts = {}) {
   ctx.lineWidth = Math.max(0.8, size * 0.05);
   ctx.stroke();
 
-  if (species.shape === "shark") {
+  if (isShark(species.shape)) {
     drawSharkHead(ctx, species, size);
   } else {
     // A small mouth line at the tip of the snout.
