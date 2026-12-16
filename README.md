@@ -1,4 +1,18 @@
-# 🐠 Reef Rush — Cá Bé Hóa Cá Lớn
+<p align="center">
+  <img src="docs/banner.svg" alt="Reef Rush" width="100%">
+</p>
+
+<p align="center">
+  <b>Eat smaller fish, grow, and dodge the bigger ones. Hand-drawn reefs, sharks and an orca boss.</b>
+</p>
+
+<p align="center">
+  <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3f9a2f?style=flat-square"> <img alt="tests" src="https://img.shields.io/badge/tests-78%20passing-3f9a2f?style=flat-square"> <img alt="levels" src="https://img.shields.io/badge/levels-8%2B-1b8fb5?style=flat-square"> <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-f6c445?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/screens/boss7.png" alt="Swimming with a great orca in the open ocean" width="88%">
+</p>
 
 An original eat-or-be-eaten reef game for the browser. You start as a small reef fish. Swallow
 anything smaller than you, keep away from anything bigger, and grow until you can eat the
@@ -6,6 +20,22 @@ predator that has been hunting you, across 8 reefs.
 
 Zero dependencies, no build step, no image or sound files. Every fish, coral, light ray and
 bubble is drawn in code on a canvas, and the sound is made with WebAudio.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screens/title.png" alt="Title screen"><br><b>Title screen</b><br><sub>Pick a level and see your best score.</sub></td>
+    <td width="50%"><img src="docs/screens/reef.png" alt="Rạn San Hô Nông"><br><b>Rạn San Hô Nông</b><br><sub>The shallow reef, where you start small.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screens/deep.png" alt="Deeper water"><br><b>Deeper water</b><br><sub>Light fades and the fish get bigger.</sub></td>
+    <td width="50%"><img src="docs/screens/boss3.png" alt="Xác Tàu Đắm"><br><b>Xác Tàu Đắm</b><br><sub>A big shark patrols the wreck.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screens/boss7.png" alt="Đại Dương Mở"><br><b>Đại Dương Mở</b><br><sub>An orca with a white belly and eye patch.</sub></td>
+  </tr>
+</table>
 
 ## Features
 
